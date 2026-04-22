@@ -15,9 +15,16 @@ function useReveal() {
   }, []);
 }
 
+// Detect touch / coarse pointer (disables hover-only effects on mobile)
+const isTouchDevice = () => {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+};
+
 // 3D tilt hook for cards
 function useTilt(ref, strength = 8) {
   React.useEffect(() => {
+    if (isTouchDevice()) return;
     const el = ref.current;
     if (!el) return;
     let raf;
@@ -51,7 +58,9 @@ function useTilt(ref, strength = 8) {
 // Cursor spotlight
 function CursorSpot() {
   const ref = React.useRef(null);
+  const [enabled] = React.useState(() => !isTouchDevice());
   React.useEffect(() => {
+    if (!enabled) return;
     const el = ref.current;
     if (!el) return;
     const onMove = (e) => {
@@ -59,7 +68,8 @@ function CursorSpot() {
     };
     window.addEventListener('mousemove', onMove);
     return () => window.removeEventListener('mousemove', onMove);
-  }, []);
+  }, [enabled]);
+  if (!enabled) return null;
   return <div className="cursor-spot" ref={ref} />;
 }
 
